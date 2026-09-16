@@ -14,27 +14,90 @@ const CATEGORY_COLORS = [
 ];
 
 function DashboardChart({
+  dailyBars: propDailyBars,
+  weeklyBars: propWeeklyBars,
   monthlyBars: propMonthlyBars,
   categoryBreakdown: propCategories,
   remainingBudget,
 }) {
+  const [timeframe, setTimeframe] = useState("daily"); // "daily" | "weekly" | "monthly"
+  const [hoveredItem, setHoveredItem] = useState(null);
+
+  const rawDailyBars = Array.isArray(propDailyBars) ? propDailyBars : [];
+  // 7 days is enough for daily view
+  const dailyBars = rawDailyBars.slice(-7);
+  const weeklyBars = Array.isArray(propWeeklyBars) ? propWeeklyBars : [];
   const monthlyBars = Array.isArray(propMonthlyBars) ? propMonthlyBars : [];
   const categories = Array.isArray(propCategories) ? propCategories : [];
 
+  const activeBars =
+    timeframe === "daily"
+      ? dailyBars
+      : timeframe === "weekly"
+      ? weeklyBars
+      : monthlyBars;
+
   const maxVal = Math.max(
-    1000,
-    ...monthlyBars.map((b) => Math.max(Number(b.budget || 0), Number(b.spent || 0)))
+    100,
+    ...activeBars.map((b) => Math.max(Number(b.budget || 0), Number(b.spent || 0)))
   );
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-2 p-6 rounded-2xl bg-white border border-gray-200 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-          <div>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <h2 className="text-xl font-bold text-gray-900 font-serif">
               Cashflow & Spending Trend
             </h2>
+
+            {/* View switcher: Daily (default), Weekly, Monthly */}
+            <div className="inline-flex items-center p-1 bg-gray-100 rounded-xl border border-gray-200/80">
+              <button
+                type="button"
+                onClick={() => {
+                  setTimeframe("daily");
+                  setHoveredItem(null);
+                }}
+                className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  timeframe === "daily"
+                    ? "bg-onyx text-white shadow-xs"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                Daily
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTimeframe("weekly");
+                  setHoveredItem(null);
+                }}
+                className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  timeframe === "weekly"
+                    ? "bg-onyx text-white shadow-xs"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                Weekly
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTimeframe("monthly");
+                  setHoveredItem(null);
+                }}
+                className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                  timeframe === "monthly"
+                    ? "bg-onyx text-white shadow-xs"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                Monthly
+              </button>
+            </div>
           </div>
+
           <div className="flex items-center gap-4 text-xs font-semibold">
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm bg-gray-200" />
@@ -47,42 +110,67 @@ function DashboardChart({
           </div>
         </div>
 
-        {monthlyBars.length === 0 ? (
+        {/* Hover / Status label */}
+        {hoveredItem && (
+          <div className="text-xs font-semibold text-gray-700 mb-2 px-1">
+            <span>{hoveredItem.fullLabel || hoveredItem.label}: </span>
+            <span className="text-onyx font-bold">{Number(hoveredItem.spent || 0).toLocaleString()} ETB spent</span>
+            {hoveredItem.budget > 0 && (
+              <span className="text-gray-500 ml-2">/ {Number(hoveredItem.budget).toLocaleString()} ETB target</span>
+            )}
+          </div>
+        )}
+
+        {activeBars.length === 0 ? (
           <div className="h-64 flex flex-col items-center justify-center text-center text-gray-400 border-b border-gray-100">
             <BarChart3 className="w-10 h-10 text-gray-300 mb-2" />
-            <p className="text-sm font-semibold text-gray-600">No monthly trends recorded yet</p>
+            <p className="text-sm font-semibold text-gray-600">
+              {timeframe === "daily"
+                ? "No daily expenses recorded in the last 7 days"
+                : timeframe === "weekly"
+                ? "No weekly expenses recorded yet"
+                : "No monthly trends recorded yet"}
+            </p>
             <p className="text-xs text-gray-400 mt-0.5">
-              Set monthly budgets and track daily expenses to see historical comparisons.
+              Record daily expenses and set budgets to see comparisons here.
             </p>
           </div>
         ) : (
-          <div className="h-64 flex items-end justify-between gap-2 sm:gap-6 pt-6 pb-2 px-2 border-b border-gray-100">
-            {monthlyBars.map((item, idx) => {
+          <div className="h-64 flex items-end justify-between gap-1 sm:gap-4 pt-6 pb-2 px-2 border-b border-gray-100 overflow-x-auto scrollbar-none">
+            {activeBars.map((item, idx) => {
               const bVal = Number(item.budget || 0);
               const sVal = Number(item.spent || 0);
               const budgetHeight = Math.min(100, Math.round((bVal / maxVal) * 100));
               const spentHeight = Math.min(100, Math.round((sVal / maxVal) * 100));
 
               return (
-                <div key={idx} className="flex-1 flex flex-col items-center h-full justify-end group">
-                  <div className="w-full flex items-end justify-center gap-1.5 h-full relative">
+                <div
+                  key={idx}
+                  onMouseEnter={() => setHoveredItem(item)}
+                  onMouseLeave={() => setHoveredItem(null)}
+                  className="flex-1 min-w-[16px] sm:min-w-[20px] flex flex-col items-center h-full justify-end group cursor-pointer"
+                >
+                  <div className="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-full relative">
                     {/* Budget Column */}
-                    <div
-                      style={{ height: `${Math.max(4, budgetHeight)}%` }}
-                      className="w-3 sm:w-5 bg-gray-100 group-hover:bg-gray-200 rounded-t-md transition-all duration-300 relative"
-                      title={`Budget: ${bVal.toLocaleString()} ETB`}
-                    />
+                    {bVal > 0 && (
+                      <div
+                        style={{ height: `${Math.max(4, budgetHeight)}%` }}
+                        className="w-2.5 sm:w-5 bg-gray-100 group-hover:bg-gray-200 rounded-t-md transition-all duration-300 relative"
+                        title={`Budget: ${bVal.toLocaleString()} ETB`}
+                      />
+                    )}
                     {/* Spent Column */}
                     <div
-                      style={{ height: `${Math.max(4, spentHeight)}%` }}
-                      className={`w-3 sm:w-5 rounded-t-md transition-all duration-300 relative ${idx === monthlyBars.length - 1
-                        ? "bg-spring shadow-xs"
-                        : "bg-onyx group-hover:bg-gray-800"
-                        }`}
+                      style={{ height: `${sVal > 0 ? Math.max(4, spentHeight) : 3}%` }}
+                      className={`w-2.5 sm:w-5 rounded-t-md transition-all duration-300 relative ${
+                        sVal > 0
+                          ? "bg-spring border border-emerald-500 shadow-xs"
+                          : "bg-gray-100"
+                      }`}
                       title={`Spent: ${sVal.toLocaleString()} ETB`}
                     />
                   </div>
-                  <span className="text-[11px] font-semibold text-gray-400 mt-2">
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-gray-400 mt-2 truncate">
                     {item.label}
                   </span>
                 </div>

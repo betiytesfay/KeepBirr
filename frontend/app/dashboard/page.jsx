@@ -110,6 +110,8 @@ export default function DashboardPage() {
       {/* Visual Analytics & Breakdown */}
       <section aria-label="Cashflow Trends and Breakdown">
         <DashboardChart
+          dailyBars={data?.dailyBars}
+          weeklyBars={data?.weeklyBars}
           monthlyBars={data?.monthlyBars}
           categoryBreakdown={data?.categoryBreakdown}
         />

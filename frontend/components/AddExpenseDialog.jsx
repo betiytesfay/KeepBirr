@@ -76,7 +76,6 @@ export default function AddExpenseDialog({ isOpen: propIsOpen, onClose: propOnCl
 
     setFormErrors({});
 
-    // Send validated data to backend via React Query mutation
     createExpenseMutation.mutate(validationResult.data, {
       onSuccess: () => {
         setSubmitSuccess(true);

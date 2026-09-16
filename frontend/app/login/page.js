@@ -106,44 +106,6 @@ export default function LoginPage() {
     }
   };
 
-  // One-click demo login for fast testing
-  const handleDemoLogin = async () => {
-    setErrorMessage("");
-    setIsLoading(true);
-
-    const demoCredentials = {
-      phoneNumber: "0911223344",
-      password: "password123",
-    };
-
-    try {
-      // Try login first
-      const res = await api.post("/auth/login", demoCredentials);
-      if (res.data?.token) {
-        handleAuthSuccess(res.data.user, res.data.token);
-        return;
-      }
-    } catch (loginErr) {
-      // If user doesn't exist yet, auto-register the demo user
-      try {
-        const regRes = await api.post("/auth/register", {
-          name: "Beti Haile",
-          phoneNumber: demoCredentials.phoneNumber,
-          email: "beti@keepbirr.com",
-          password: demoCredentials.password,
-        });
-        if (regRes.data?.token) {
-          handleAuthSuccess(regRes.data.user, regRes.data.token);
-          return;
-        }
-      } catch (regErr) {
-        setErrorMessage(regErr.message || "Demo login failed");
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-md bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden">
@@ -314,18 +276,6 @@ export default function LoginPage() {
             )}
           </button>
 
-          {/* One-click Demo Button */}
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={handleDemoLogin}
-              disabled={isLoading}
-              className="w-full py-2.5 rounded-xl bg-spring/25 hover:bg-spring/40 text-onyx border border-spring text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-emerald-700" />
-              <span>One-Click Demo Login (Beti)</span>
-            </button>
-          </div>
         </form>
       </div>
     </div>

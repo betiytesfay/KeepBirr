@@ -15,7 +15,6 @@ function DashboardHeader({ onToggleMobileNav }) {
   const setUser = useStore((state) => state.setUser);
   const logout = useStore((state) => state.logout);
 
-  // Sync user from localStorage if not in store
   React.useEffect(() => {
     if (!storeUser && typeof window !== "undefined") {
       const savedUser = localStorage.getItem("keepbirr_user");
@@ -36,7 +35,6 @@ function DashboardHeader({ onToggleMobileNav }) {
 
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shadow-2xs w-full max-w-full min-w-0">
-      {/* Left: Mobile Hamburger & Search */}
       <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 max-w-md">
         {onToggleMobileNav && (
           <button
