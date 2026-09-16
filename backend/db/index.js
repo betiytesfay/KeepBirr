@@ -6,7 +6,7 @@ const { Pool } = pg;
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  max: process.env.VERCEL ? 3 : 10,
+  max: process.env.VERCEL ? 3:10,
   idleTimeoutMillis: 30000,
   ssl: process.env.DATABASE_URL?.includes('sslmode=require')
     ? { rejectUnauthorized: false }

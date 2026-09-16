@@ -91,7 +91,82 @@ export const getDashboardOverview = async (userId, targetMonth, targetYear) => {
     }
   });
 
-  // 4. Six-Month Cashflow History (Budget vs Spent)
+  // 4a. Daily Spending Breakdown (Last 7 Days)
+  const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(now.getDate() - 6);
+  sevenDaysAgo.setHours(0, 0, 0, 0);
+
+  const recent7Expenses = await db
+    .select()
+    .from(expense)
+    .where(and(eq(expense.userId, userId), gte(expense.date, sevenDaysAgo)));
+
+  const dailyBars = [];
+  for (let i = 6; i >= 0; i--) {
+    const targetDay = new Date();
+    targetDay.setDate(now.getDate() - i);
+    const dayStart = new Date(targetDay.getFullYear(), targetDay.getMonth(), targetDay.getDate(), 0, 0, 0, 0);
+    const dayEnd = new Date(targetDay.getFullYear(), targetDay.getMonth(), targetDay.getDate(), 23, 59, 59, 999);
+
+    const daySpent = recent7Expenses
+      .filter((e) => {
+        const d = new Date(e.date);
+        return d >= dayStart && d <= dayEnd;
+      })
+      .reduce((sum, e) => sum + parseFloat(e.amount || 0), 0);
+
+    const dayName = DAY_NAMES[targetDay.getDay()];
+    const dateNum = targetDay.getDate();
+    const monthStr = MONTH_NAMES[targetDay.getMonth()];
+
+    dailyBars.push({
+      label: dayName,
+      fullLabel: `${dayName}, ${monthStr} ${dateNum}`,
+      spent: daySpent,
+      budget: budgetTotal > 0 ? Math.round(budgetTotal / 30) : 0,
+    });
+  }
+
+  // 4b. Weekly Spending Breakdown (Last 4 Weeks)
+  const fourWeeksAgo = new Date();
+  fourWeeksAgo.setDate(now.getDate() - 28);
+  fourWeeksAgo.setHours(0, 0, 0, 0);
+
+  const recent28Expenses = await db
+    .select()
+    .from(expense)
+    .where(and(eq(expense.userId, userId), gte(expense.date, fourWeeksAgo)));
+
+  const weeklyBars = [];
+  for (let w = 3; w >= 0; w--) {
+    const wEnd = new Date();
+    wEnd.setDate(now.getDate() - (w * 7));
+    wEnd.setHours(23, 59, 59, 999);
+
+    const wStart = new Date(wEnd);
+    wStart.setDate(wEnd.getDate() - 6);
+    wStart.setHours(0, 0, 0, 0);
+
+    const wSpent = recent28Expenses
+      .filter((e) => {
+        const d = new Date(e.date);
+        return d >= wStart && d <= wEnd;
+      })
+      .reduce((sum, e) => sum + parseFloat(e.amount || 0), 0);
+
+    const startStr = `${MONTH_NAMES[wStart.getMonth()]} ${wStart.getDate()}`;
+    const endStr = `${MONTH_NAMES[wEnd.getMonth()]} ${wEnd.getDate()}`;
+
+    weeklyBars.push({
+      label: w === 0 ? "This Wk" : `Wk -${w}`,
+      fullLabel: `${startStr} - ${endStr}`,
+      spent: wSpent,
+      budget: budgetTotal > 0 ? Math.round(budgetTotal / 4) : 0,
+    });
+  }
+
+  // 4c. Six-Month Cashflow History (Budget vs Spent)
   const monthlyBars = [];
   for (let i = 5; i >= 0; i--) {
     const d = new Date(currentYear, currentMonth - 1 - i, 1);
@@ -117,6 +192,7 @@ export const getDashboardOverview = async (userId, targetMonth, targetYear) => {
 
     monthlyBars.push({
       label,
+      fullLabel: `${label} ${y}`,
       budget: mBudget,
       spent: mSpent,
     });
@@ -150,6 +226,8 @@ export const getDashboardOverview = async (userId, targetMonth, targetYear) => {
       debtTotal,
       percentSpent,
     },
+    dailyBars,
+    weeklyBars,
     monthlyBars,
     categoryBreakdown,
     recentTransactions: formattedTransactions,
