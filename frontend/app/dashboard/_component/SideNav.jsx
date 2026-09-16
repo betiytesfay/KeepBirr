@@ -55,12 +55,19 @@ function SideNav({ onClose }) {
         {/* Brand Logo & Close button on mobile */}
         <div className="flex items-center justify-between mb-8 px-2">
           <Link href="/" onClick={onClose} className="flex items-center gap-2.5 group">
-            <Image src="/logo.svg" alt="KeepBirr Logo" width={34} height={34} priority />
-            <div className="flex items-baseline">
-              <span className="font-extrabold text-xl text-onyx tracking-tight">Keep</span>
-              <span className="font-extrabold text-xl text-gray-900 tracking-tight">Birr</span>
-              <span className="w-2 h-2 rounded-full bg-spring ml-1" />
+            <div className="w-9 h-9 rounded-xl overflow-hidden shadow-xs border border-emerald-400/20 bg-[#3fe0a5] flex items-center justify-center transition-transform group-hover:scale-105 duration-200">
+              <Image
+                src="/final-logo-icon.png"
+                alt="Birres"
+                width={36}
+                height={36}
+                className="w-full h-full object-cover"
+                priority
+              />
             </div>
+            <span className="text-2xl font-black tracking-tight text-gray-950 lowercase group-hover:text-onyx transition-colors">
+              birres<span className="text-emerald-500">.</span>
+            </span>
           </Link>
           {onClose && (
             <button
