@@ -12,8 +12,22 @@ export const useStore = create((set) => ({
   searchQuery: "",
   setSearchQuery: (query) => set({ searchQuery: query }),
 
-  selectedPeriod: "June 2026",
+  selectedMonth: new Date().getMonth() + 1,
+  selectedYear: new Date().getFullYear(),
+  selectedPeriod: new Date().toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  }),
   setSelectedPeriod: (period) => set({ selectedPeriod: period }),
+  setSelectedMonthYear: (month, year) =>
+    set({
+      selectedMonth: month,
+      selectedYear: year,
+      selectedPeriod: new Date(year, month - 1, 1).toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+      }),
+    }),
 
   selectedCategory: "All",
   setSelectedCategory: (category) => set({ selectedCategory: category }),

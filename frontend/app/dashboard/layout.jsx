@@ -11,6 +11,7 @@ function DashboardLayout({ children }) {
   const router = useRouter();
   const setUser = useStore((state) => state.setUser);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
   useEffect(() => {
@@ -44,11 +45,13 @@ function DashboardLayout({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 flex w-full max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-white text-gray-900 flex w-full max-w-full overflow-x-clip">
       {/* Desktop Fixed Left Sidebar */}
-      <aside className="fixed top-0 left-0 md:w-64 hidden md:block h-screen bg-white z-40 border-r border-gray-200">
-        <SideNav />
-      </aside>
+      {!isSidebarCollapsed && (
+        <aside className="fixed top-0 left-0 md:w-64 hidden md:block h-screen bg-white z-40 border-r border-gray-200">
+          <SideNav onToggleCollapse={() => setIsSidebarCollapsed(true)} />
+        </aside>
+      )}
 
       {/* Mobile Sidebar Overlay Drawer */}
       {isMobileNavOpen && (
@@ -67,9 +70,17 @@ function DashboardLayout({ children }) {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 min-w-0 md:ml-64 min-h-screen flex flex-col bg-white w-full max-w-full overflow-x-hidden">
-        <DashboardHeader onToggleMobileNav={() => setIsMobileNavOpen(true)} />
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 bg-gray-50/50 min-h-[calc(100vh-65px)] w-full max-w-full overflow-x-hidden">
+      <div
+        className={`flex-1 min-w-0 pt-16 min-h-screen flex flex-col bg-white w-full max-w-full overflow-x-clip transition-all duration-200 ${
+          isSidebarCollapsed ? "md:ml-0" : "md:ml-64"
+        }`}
+      >
+        <DashboardHeader
+          onToggleMobileNav={() => setIsMobileNavOpen(true)}
+          isSidebarCollapsed={isSidebarCollapsed}
+          onToggleDesktopSidebar={() => setIsSidebarCollapsed((prev) => !prev)}
+        />
+        <main className="flex-1 min-w-0 p-4 sm:p-5 lg:p-6 bg-[#f3fbf7] min-h-[calc(100vh-64px)] w-full max-w-full overflow-x-clip">
           {children}
         </main>
       </div>

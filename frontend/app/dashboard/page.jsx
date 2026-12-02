@@ -28,30 +28,36 @@ export default function DashboardPage() {
    * ==========================================================================
    */
   const openAddExpense = useStore((state) => state.openAddExpense);
-  const selectedPeriod = useStore((state) => state.selectedPeriod);
+  const selectedMonth = useStore((state) => state.selectedMonth);
+  const selectedYear = useStore((state) => state.selectedYear);
+  const setSelectedMonthYear = useStore((state) => state.setSelectedMonthYear);
   const toast = useStore((state) => state.toast);
   const clearToast = useStore((state) => state.clearToast);
   const user = useStore((state) => state.user);
-  const setUser = useStore((state) => state.setUser);
 
-  // Sync user from localStorage if present
-  React.useEffect(() => {
-    if (!user && typeof window !== "undefined") {
-      const saved = localStorage.getItem("keepbirr_user");
-      if (saved) {
-        try {
-          setUser(JSON.parse(saved));
-        } catch (e) {}
-      }
+  const monthOptions = React.useMemo(() => {
+    const opts = [];
+    const now = new Date();
+    for (let i = -3; i <= 6; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      opts.push({
+        month: d.getMonth() + 1,
+        year: d.getFullYear(),
+        label: d.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+      });
     }
-  }, [user, setUser]);
+    return opts;
+  }, []);
 
   /**
    * ==========================================================================
    * 2. TANSTACK REACT QUERY: Server State Caching & Background Refetch
    * ==========================================================================
    */
-  const { data, isLoading, isFetching, refetch } = useDashboardData();
+  const { data, isLoading, isFetching, refetch } = useDashboardData(
+    selectedMonth,
+    selectedYear
+  );
 
   const kpi = data?.kpi || {
     budgetTotal: 0,
@@ -62,20 +68,30 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8 w-full max-w-full min-w-0 relative">
-      {/* Top Welcome Banner */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-2 border-b border-gray-200">
-        <div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 font-serif tracking-tight">
-            Welcome back, {user?.name ? user.name.split(" ")[0] : "Beti"}
-          </h1>
-        </div>
+    <div className="space-y-4 w-full max-w-full min-w-0 relative">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 font-serif tracking-tight">
+          {user?.name ? `Good to see you, ${user.name.split(" ")[0]}.` : "Good to see you."}
+        </h1>
 
-        {/* Action Controls */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold text-gray-700 shadow-2xs">
-            <Calendar className="w-4 h-4 text-gray-400" />
-            <span>{selectedPeriod}</span>
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs">
+            <Calendar className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+            <select
+              aria-label="Select dashboard month"
+              value={`${selectedYear}-${selectedMonth}`}
+              onChange={(e) => {
+                const [y, m] = e.target.value.split("-").map(Number);
+                setSelectedMonthYear(m, y);
+              }}
+              className="bg-transparent text-xs font-semibold text-gray-700 focus:outline-hidden cursor-pointer"
+            >
+              {monthOptions.map((opt) => (
+                <option key={`${opt.year}-${opt.month}`} value={`${opt.year}-${opt.month}`}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           <button
@@ -83,16 +99,16 @@ export default function DashboardPage() {
             title="Refresh Data via React Query"
             className="p-2 rounded-xl bg-white border border-gray-200 text-gray-600 hover:text-onyx hover:bg-gray-50 text-xs shadow-2xs transition-colors cursor-pointer"
           >
-            <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin text-emerald-600" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin text-emerald-600" : ""}`} />
           </button>
 
-          {/* Record Expense Button: Triggers Zustand openAddExpense() */}
           <button
+            type="button"
             onClick={openAddExpense}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-onyx text-white hover:bg-gray-800 text-xs font-semibold shadow-2xs transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-spring text-onyx font-bold text-xs shadow-xs hover:bg-onyx hover:text-spring transition-all cursor-pointer shrink-0"
           >
-            <Plus className="w-4 h-4 text-spring" />
-            <span>Record Expense</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span>New Expense</span>
           </button>
         </div>
       </div>
@@ -114,13 +130,17 @@ export default function DashboardPage() {
           weeklyBars={data?.weeklyBars}
           monthlyBars={data?.monthlyBars}
           categoryBreakdown={data?.categoryBreakdown}
+          onAddExpense={openAddExpense}
         />
       </section>
 
-      {/* Activity Feeds: Recent Expenses & Debts */}
-      <section aria-label="Recent Transactions and Debts" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <RecentExpenseList transactions={data?.recentTransactions} />
-        <DebtSummaryCard debts={data?.activeDebts} />
+      <section aria-label="Recent Transactions and Debts" className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+        <div className="lg:col-span-3">
+          <RecentExpenseList transactions={data?.recentTransactions} />
+        </div>
+        <div className="lg:col-span-1">
+          <DebtSummaryCard debts={data?.activeDebts} />
+        </div>
       </section>
 
       {/* Add Expense Modal: Managed globally by Zustand & validated by Zod */}

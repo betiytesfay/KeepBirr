@@ -4,14 +4,44 @@ import React from "react";
 import Link from "next/link";
 import {
   ArrowDownLeft,
-  ArrowUpRight,
-  Coffee,
-  Fuel,
+  Car,
+  Film,
+  HeartPulse,
   Home,
   ReceiptText,
   ShoppingBag,
+  Utensils,
   Wifi,
 } from "lucide-react";
+
+const CATEGORY_ICON_MAP = {
+  "Food & Dining": Utensils,
+  "Food & Groceries": Utensils,
+  "Rent & Housing": Home,
+  "Housing & Rent": Home,
+  "Transport & Fuel": Car,
+  "Utilities & Wifi": Wifi,
+  Entertainment: Film,
+  Healthcare: HeartPulse,
+  Shopping: ShoppingBag,
+};
+
+function formatDisplayDate(dateStr) {
+  if (!dateStr) return "";
+  const parsed = new Date(dateStr);
+  if (Number.isNaN(parsed.getTime())) return dateStr;
+  return parsed.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function toSentenceCase(text) {
+  if (!text) return "";
+  const trimmed = String(text).trim();
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
 
 function RecentExpenseList({ transactions: propTransactions }) {
   const transactions = Array.isArray(propTransactions) ? propTransactions : [];
@@ -45,28 +75,33 @@ function RecentExpenseList({ transactions: propTransactions }) {
         <div className="divide-y divide-gray-100">
           {transactions.map((item) => {
             const isExpense = item.amount < 0;
-            const Icon = item.icon || (isExpense ? ReceiptText : ArrowDownLeft);
+            const CategoryIcon = CATEGORY_ICON_MAP[item.category];
+            const Icon =
+              item.icon || CategoryIcon || (isExpense ? ReceiptText : ArrowDownLeft);
 
             return (
-              <div
+              <Link
                 key={item.id}
-                className="py-3.5 flex items-center justify-between hover:bg-gray-50/80 px-2 rounded-xl transition-colors"
+                href="/dashboard/expense"
+                className="py-3.5 flex items-center justify-between hover:bg-gray-50/80 px-2 rounded-xl transition-colors group"
               >
                 <div className="flex items-center gap-3.5">
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                      isExpense ? "bg-gray-100 text-gray-700" : "bg-spring/30 text-onyx"
+                      isExpense
+                        ? "bg-spring/25 text-emerald-800 border border-spring/40"
+                        : "bg-emerald-100 text-emerald-800 border border-emerald-200"
                     }`}
                   >
                     <Icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-gray-900 leading-tight">
-                      {item.name}
+                    <p className="text-sm font-semibold text-gray-900 leading-tight group-hover:text-onyx">
+                      {toSentenceCase(item.name)}
                     </p>
                     <div className="flex items-center gap-2 mt-1">
                       <span className="text-[11px] font-medium text-gray-400">
-                        {item.date}
+                        {formatDisplayDate(item.date)}
                       </span>
                       <span className="text-gray-300">•</span>
                       <span className="text-[11px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
@@ -86,7 +121,7 @@ function RecentExpenseList({ transactions: propTransactions }) {
                     {Math.abs(Number(item.amount || 0)).toLocaleString()} ETB
                   </span>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>

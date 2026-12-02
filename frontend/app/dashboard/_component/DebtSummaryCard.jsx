@@ -4,6 +4,17 @@ import React from "react";
 import Link from "next/link";
 import { ArrowDownLeft, Calendar, CreditCard, User, HandCoins } from "lucide-react";
 
+function formatDueDate(dateStr) {
+  if (!dateStr || dateStr === "No due date") return "No due date";
+  const parsed = new Date(dateStr);
+  if (Number.isNaN(parsed.getTime())) return dateStr;
+  return parsed.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
 function DebtSummaryCard({ debts: propDebts }) {
   const debtItems = Array.isArray(propDebts) ? propDebts : [];
 
@@ -61,7 +72,7 @@ function DebtSummaryCard({ debts: propDebts }) {
                     </p>
                     <p className="text-[11px] text-gray-500 mt-0.5 flex items-center gap-1">
                       <Calendar className="w-3 h-3 text-gray-400" />
-                      <span>{item.dueDate || "No due date"}</span>
+                      <span>{formatDueDate(item.dueDate)}</span>
                       <span>•</span>
                       <span className={isReceivable ? "text-emerald-700 font-medium" : "text-amber-700 font-medium"}>
                         {isReceivable ? "Owed to You" : "You Owe"}
@@ -70,19 +81,27 @@ function DebtSummaryCard({ debts: propDebts }) {
                   </div>
                 </div>
 
-                <div className="text-right">
+                <div className="text-right flex flex-col items-end gap-1">
                   <p className="text-sm font-bold font-serif text-gray-900">
                     {Number(item.amount || 0).toLocaleString()} ETB
                   </p>
-                  <span
-                    className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-md mt-0.5 ${
-                      item.status === "Due Soon"
-                        ? "bg-rose-100 text-rose-700"
-                        : "bg-emerald-50 text-emerald-700"
-                    }`}
-                  >
-                    {item.status || "Pending"}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                        item.status === "Due Soon"
+                          ? "bg-rose-100 text-rose-700"
+                          : "bg-gray-200/80 text-gray-700"
+                      }`}
+                    >
+                      {item.status || "Pending"}
+                    </span>
+                    <Link
+                      href={isReceivable ? "/dashboard/receivables" : "/dashboard/debt"}
+                      className="text-[10px] font-bold text-onyx hover:underline"
+                    >
+                      Settle →
+                    </Link>
+                  </div>
                 </div>
               </div>
             );

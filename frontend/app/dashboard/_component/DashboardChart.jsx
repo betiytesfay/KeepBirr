@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowUpRight, BarChart3, PieChart, Sparkles, ReceiptText } from "lucide-react";
+import { BarChart3, Plus, ReceiptText } from "lucide-react";
 
 const CATEGORY_COLORS = [
   "bg-onyx",
@@ -19,6 +19,7 @@ function DashboardChart({
   monthlyBars: propMonthlyBars,
   categoryBreakdown: propCategories,
   remainingBudget,
+  onAddExpense,
 }) {
   const [timeframe, setTimeframe] = useState("daily"); // "daily" | "weekly" | "monthly"
   const [hoveredItem, setHoveredItem] = useState(null);
@@ -37,14 +38,18 @@ function DashboardChart({
       ? weeklyBars
       : monthlyBars;
 
+  const hasChartData = activeBars.some(
+    (b) => Number(b.spent || 0) > 0 || Number(b.budget || 0) > 0
+  );
+
   const maxVal = Math.max(
     100,
     ...activeBars.map((b) => Math.max(Number(b.budget || 0), Number(b.spent || 0)))
   );
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div className="lg:col-span-2 p-6 rounded-2xl bg-white border border-gray-200 shadow-2xs">
+    <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+      <div className="lg:col-span-3 p-6 rounded-2xl bg-white border border-gray-200 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <h2 className="text-xl font-bold text-gray-900 font-serif">
@@ -121,7 +126,7 @@ function DashboardChart({
           </div>
         )}
 
-        {activeBars.length === 0 ? (
+        {activeBars.length === 0 || !hasChartData ? (
           <div className="h-64 flex flex-col items-center justify-center text-center text-gray-400 border-b border-gray-100">
             <BarChart3 className="w-10 h-10 text-gray-300 mb-2" />
             <p className="text-sm font-semibold text-gray-600">
@@ -180,7 +185,7 @@ function DashboardChart({
         )}
       </div>
 
-      <div className="p-6 rounded-2xl bg-white border border-gray-200 shadow-2xs flex flex-col justify-between">
+      <div className="lg:col-span-1 p-6 rounded-2xl bg-white border border-gray-200 shadow-2xs flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-xl font-bold text-gray-900 font-serif">
@@ -189,12 +194,22 @@ function DashboardChart({
           </div>
 
           {categories.length === 0 ? (
-            <div className="py-12 text-center text-gray-400">
+            <div className="py-10 text-center text-gray-400">
               <ReceiptText className="w-8 h-8 mx-auto mb-2 text-gray-300" />
               <p className="text-sm font-semibold text-gray-600">No category data yet</p>
               <p className="text-xs text-gray-400 mt-0.5">
                 Record expenses with categories to see your spending distribution.
               </p>
+              {onAddExpense && (
+                <button
+                  type="button"
+                  onClick={onAddExpense}
+                  className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-onyx text-white hover:bg-gray-800 text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5 text-spring" />
+                  <span>Record Expense</span>
+                </button>
+              )}
             </div>
           ) : (
             <div className="space-y-4">
