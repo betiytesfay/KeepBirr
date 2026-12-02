@@ -1,11 +1,47 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import SideNav from "./_component/SideNav.jsx";
 import DashboardHeader from "./_component/DashboardHeader.jsx";
+import useStore from "../../store/useStore.js";
 
 function DashboardLayout({ children }) {
+  const router = useRouter();
+  const setUser = useStore((state) => state.setUser);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem("keepbirr_token");
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+
+    const savedUser = localStorage.getItem("keepbirr_user");
+    if (savedUser) {
+      try {
+        setUser(JSON.parse(savedUser));
+      } catch (e) {
+        // Ignore malformed cached user profile
+      }
+    }
+
+    setIsCheckingAuth(false);
+  }, [router, setUser]);
+
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center text-gray-600">
+        <div className="flex items-center gap-2 text-sm font-medium">
+          <Loader2 className="w-5 h-5 animate-spin" />
+          <span>Checking session...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white text-gray-900 flex w-full max-w-full overflow-x-hidden">

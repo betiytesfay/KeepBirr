@@ -35,6 +35,16 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
+    if (
+      error.response?.status === 401 &&
+      typeof window !== "undefined" &&
+      !window.location.pathname.startsWith("/login")
+    ) {
+      localStorage.removeItem("keepbirr_token");
+      localStorage.removeItem("keepbirr_user");
+      window.location.replace("/login");
+    }
+
     const message =
       error.response?.data?.error ||
       error.response?.data?.message ||
