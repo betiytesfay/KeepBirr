@@ -58,11 +58,11 @@ function Hero() {
               <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-300" />
               <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-spring border border-spring" />
             </div>
-            <span className="text-[11px] sm:text-xs text-gray-500 font-mono ml-2">keepbirr.com/dashboard</span>
+            <span className="text-[11px] sm:text-xs text-gray-500 font-mono ml-2">birres.app/dashboard</span>
           </div>
           <Image
             src="/dashboard.png"
-            alt="KeepBirr Financial Dashboard Preview"
+            alt="Birres Financial Dashboard Preview"
             width={1100}
             height={700}
             priority
@@ -71,13 +71,13 @@ function Hero() {
         </div>
       </section>
 
-      <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-gray-100">
+      <section id="features" className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-gray-100">
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-onyx">
-            Everything You Need to Master Your Money
+            Everything Birres Helps You Track
           </h2>
           <p className="mt-2.5 sm:mt-3 text-xs sm:text-sm md:text-base text-gray-600">
-            Smart, intuitive tools designed to give you clarity and confidence in every financial decision.
+            Birres brings your daily ETB expenses, monthly budgets, and personal loans into one clear dashboard.
           </p>
         </div>
 
@@ -87,9 +87,9 @@ function Hero() {
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-spring/25 flex items-center justify-center text-onyx mb-4 sm:mb-5 border border-spring/50">
               <PiggyBank className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <h3 className="text-lg sm:text-xl font-bold text-onyx mb-2">Smart Budgeting</h3>
+            <h3 className="text-lg sm:text-xl font-bold text-onyx mb-2">Monthly Budgets</h3>
             <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">
-              Set monthly spending targets for categories like food, bills, and entertainment to prevent overspending before it happens.
+              Set monthly spending limits in ETB and watch your remaining balance update automatically as you spend.
             </p>
           </div>
 
@@ -98,9 +98,9 @@ function Hero() {
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-spring/25 flex items-center justify-center text-onyx mb-4 sm:mb-5 border border-spring/50">
               <ReceiptText className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <h3 className="text-lg sm:text-xl font-bold text-onyx mb-2">Expense Logging</h3>
+            <h3 className="text-lg sm:text-xl font-bold text-onyx mb-2">Daily Expense Logging</h3>
             <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">
-              Record daily expenses in seconds with categorized tags and clean visual transaction histories.
+              Record daily expenses in seconds with categories like food, transport, and utilities to spot where your money goes.
             </p>
           </div>
 
@@ -109,16 +109,68 @@ function Hero() {
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-spring/25 flex items-center justify-center text-onyx mb-4 sm:mb-5 border border-spring/50">
               <Wallet className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <h3 className="text-lg sm:text-xl font-bold text-onyx mb-2">Debts & Receivables</h3>
+            <h3 className="text-lg sm:text-xl font-bold text-onyx mb-2">Money Lent & Owed</h3>
             <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">
-              Keep precise track of loans you need to repay and money owed to you so nothing slips through the cracks.
+              Track money you lent to friends and amounts you owe, with due dates and partial or full repayment history.
             </p>
           </div>
         </div>
       </section>
 
+      <section id="how-it-works" className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-gray-100">
+        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-onyx">
+            How Birres Works
+          </h2>
+          <p className="mt-2.5 text-xs sm:text-sm md:text-base text-gray-600">
+            Get a complete view of your cashflow in three simple steps.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="p-6 rounded-2xl bg-gray-50 border border-gray-200/80">
+            <span className="inline-flex w-8 h-8 rounded-lg bg-onyx text-spring font-bold text-sm items-center justify-center mb-4">1</span>
+            <h3 className="text-base font-bold text-onyx mb-1.5">Create an Account</h3>
+            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+              Sign up quickly with your phone number and password—your personal data stays private to your account.
+            </p>
+          </div>
+          <div className="p-6 rounded-2xl bg-gray-50 border border-gray-200/80">
+            <span className="inline-flex w-8 h-8 rounded-lg bg-onyx text-spring font-bold text-sm items-center justify-center mb-4">2</span>
+            <h3 className="text-base font-bold text-onyx mb-1.5">Set Budget & Log Spending</h3>
+            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+              Add your monthly budget and log everyday expenses to see daily, weekly, and monthly trends.
+            </p>
+          </div>
+          <div className="p-6 rounded-2xl bg-gray-50 border border-gray-200/80">
+            <span className="inline-flex w-8 h-8 rounded-lg bg-onyx text-spring font-bold text-sm items-center justify-center mb-4">3</span>
+            <h3 className="text-base font-bold text-onyx mb-1.5">Stay on Top of Loans</h3>
+            <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+              Keep a clear record of money lent and owed so you never forget a repayment or due date.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="why-birres" className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto text-center border-t border-gray-100">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-onyx">
+          Built for Clarity in ETB
+        </h2>
+        <p className="mt-3 text-xs sm:text-sm md:text-base text-gray-600 max-w-2xl mx-auto">
+          No clutter, no confusing spreadsheets—just your budget, expenses, receivables, and debts in one place.
+        </p>
+        <div className="mt-6">
+          <Link
+            href="/login"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-onyx text-white text-sm font-bold hover:bg-gray-800 transition-colors"
+          >
+            <span>Sign In or Create Account</span>
+            <ArrowRight className="w-4 h-4 text-spring" />
+          </Link>
+        </div>
+      </section>
+
       <footer className="py-6 sm:py-8 border-t border-gray-200 text-center text-xs sm:text-sm text-gray-500">
-        <p>&copy; {new Date().getFullYear()} KeepBirr. All rights reserved.</p>
+        © {new Date().getFullYear()} Birres. Personal finance & expense tracking in ETB.
       </footer>
     </div>
   );

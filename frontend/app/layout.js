@@ -2,8 +2,8 @@ import "./globals.css";
 import Providers from "./providers.jsx";
 
 export const metadata = {
-  title: "KeepBirr - Expense & Wealth Tracker",
-  description: "Track your expenses, manage budgets, and save smarter.",
+  title: "Birres - Personal Finance & Expense Tracker",
+  description: "Track daily expenses in ETB, set monthly budgets, and manage money lent and owed with Birres.",
 };
 
 export default function RootLayout({ children }) {

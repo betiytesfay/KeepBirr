@@ -8,7 +8,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        spring: "#02F5A1",
+        spring: "#3FE0A5",
         onyx: "#07191E",
         navy: "#000066",
         yellowAccent: "#FFFF99",

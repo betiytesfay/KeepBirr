@@ -27,18 +27,15 @@ function Header() {
 
         {/* Desktop Navigation Links */}
         <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-semibold text-gray-700">
-          <Link href="/dashboard" className="hover:text-onyx transition-colors">
-            Dashboard
-          </Link>
-          <Link href="/dashboard/budget" className="hover:text-onyx transition-colors">
-            Budgets
-          </Link>
-          <Link href="/dashboard/expense" className="hover:text-onyx transition-colors">
-            Expenses
-          </Link>
-          <Link href="/dashboard/debt" className="hover:text-onyx transition-colors">
-            Debts & Loans
-          </Link>
+          <a href="#features" className="hover:text-onyx transition-colors">
+            Features
+          </a>
+          <a href="#how-it-works" className="hover:text-onyx transition-colors">
+            How It Works
+          </a>
+          <a href="#why-birres" className="hover:text-onyx transition-colors">
+            Why Birres
+          </a>
         </nav>
 
         {/* Action Buttons: Cleanly aligned on mobile & desktop */}
