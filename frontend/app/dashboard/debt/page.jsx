@@ -47,6 +47,7 @@ export default function DebtPage() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isPayModalOpen, setIsPayModalOpen] = useState(false);
   const [selectedDebt, setSelectedDebt] = useState(null);
+  const [detailDebt, setDetailDebt] = useState(null);
   const [payAmount, setPayAmount] = useState("");
 
   // Form State
@@ -309,7 +310,11 @@ export default function DebtPage() {
                     : "No due date";
 
                   return (
-                    <tr key={item.id} className="hover:bg-gray-50/60 transition-colors">
+                    <tr
+                      key={item.id}
+                      onClick={() => setDetailDebt(item)}
+                      className="hover:bg-gray-50/80 transition-colors cursor-pointer"
+                    >
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-3">
                           <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0">
@@ -359,7 +364,10 @@ export default function DebtPage() {
                         {rem.toLocaleString()} ETB
                       </td>
 
-                      <td className="py-4 px-6 text-center">
+                      <td
+                        className="py-4 px-6 text-center"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         {!isSettled ? (
                           <button
                             onClick={() => handleOpenPay(item)}
@@ -559,6 +567,98 @@ export default function DebtPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {detailDebt && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setDetailDebt(null)}
+        >
+          <div
+            className="w-full max-w-md bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">
+                  {detailDebt.contactName}
+                </h3>
+                <p className="text-xs text-gray-500">Debt Details</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailDebt(null)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-3 text-sm">
+              <div className="flex justify-between py-2 border-b border-gray-100">
+                <span className="text-xs font-semibold text-gray-500">Payment Account</span>
+                <span className="font-mono font-medium text-gray-900">
+                  {detailDebt.contactAccountNumber || "—"}
+                </span>
+              </div>
+              <div className="flex justify-between py-2 border-b border-gray-100">
+                <span className="text-xs font-semibold text-gray-500">Original Amount</span>
+                <span className="font-bold font-serif text-gray-900">
+                  {parseFloat(detailDebt.originalAmount || 0).toLocaleString()} ETB
+                </span>
+              </div>
+              <div className="flex justify-between py-2 border-b border-gray-100">
+                <span className="text-xs font-semibold text-gray-500">Remaining to Pay</span>
+                <span className="font-bold font-serif text-rose-600">
+                  {parseFloat(detailDebt.remainingAmount || 0).toLocaleString()} ETB
+                </span>
+              </div>
+              <div className="flex justify-between py-2 border-b border-gray-100">
+                <span className="text-xs font-semibold text-gray-500">Due Date</span>
+                <span className="font-medium text-gray-900">
+                  {detailDebt.dueDate
+                    ? new Date(detailDebt.dueDate).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })
+                    : "No due date"}
+                </span>
+              </div>
+              <div className="py-2">
+                <span className="text-xs font-semibold text-gray-500 block mb-1">Notes</span>
+                <p className="text-xs text-gray-700 bg-gray-50 rounded-xl p-3">
+                  {detailDebt.description || "Loan obligation"}
+                </p>
+              </div>
+            </div>
+
+            <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-2">
+              {parseFloat(detailDebt.remainingAmount || 0) > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = detailDebt;
+                    setDetailDebt(null);
+                    setSelectedDebt(target);
+                    setPayAmount(String(target.remainingAmount || ""));
+                    setIsPayModalOpen(true);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-spring text-onyx hover:bg-onyx hover:text-spring text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Pay Now
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setDetailDebt(null)}
+                className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

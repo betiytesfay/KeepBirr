@@ -19,6 +19,7 @@ import {
   Trash2,
   Utensils,
   Wifi,
+  X,
 } from "lucide-react";
 import useStore from "../../../store/useStore.js";
 import { useExpenses } from "../../../hooks/useExpenses.js";
@@ -58,11 +59,65 @@ export default function ExpensePage() {
   const showToast = useStore((state) => state.showToast);
 
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [sortBy, setSortBy] = useState("date-desc"); // "date-desc" | "amount-desc" | "amount-asc"
+  const [sortBy, setSortBy] = useState("date-desc");
+  const [selectedExpense, setSelectedExpense] = useState(null);
+  const [editForm, setEditForm] = useState({
+    description: "",
+    category: "Food & Groceries",
+    amount: "",
+    date: "",
+  });
 
-  // React Query: Fetch expenses from live backend
   const { data: serverExpenses, isLoading } = useExpenses();
   const queryClient = useQueryClient();
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, payload }) => {
+      return await api.patch(`/expenses/${id}`, payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["expenses"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["currentBudget"] });
+      showToast("Expense updated successfully", "success");
+      setSelectedExpense(null);
+    },
+    onError: (err) => {
+      showToast(err.message || "Failed to update expense", "error");
+    },
+  });
+
+  const handleOpenExpense = (item) => {
+    const isoDate = item.date
+      ? new Date(item.date).toISOString().split("T")[0]
+      : new Date().toISOString().split("T")[0];
+    setEditForm({
+      description: item.description || "",
+      category: item.category || "Food & Groceries",
+      amount: String(item.amount || ""),
+      date: isoDate,
+    });
+    setSelectedExpense(item);
+  };
+
+  const handleSaveEdit = (e) => {
+    e.preventDefault();
+    if (!selectedExpense) return;
+    const numericAmount = parseFloat(editForm.amount);
+    if (Number.isNaN(numericAmount) || numericAmount <= 0) {
+      showToast("Please enter a valid positive amount", "error");
+      return;
+    }
+    updateMutation.mutate({
+      id: selectedExpense.id,
+      payload: {
+        description: editForm.description.trim(),
+        category: editForm.category,
+        amount: numericAmount,
+        date: editForm.date,
+      },
+    });
+  };
 
   // Delete mutation
   const deleteMutation = useMutation({
@@ -113,9 +168,10 @@ export default function ExpensePage() {
       });
   }, [allExpenses, selectedCategory, searchQuery, sortBy]);
 
-  const totalSpent = useMemo(() => {
-    return filteredExpenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-  }, [filteredExpenses]);
+  const totalSpent = filteredExpenses.reduce(
+    (sum, item) => sum + Number(item.amount || 0),
+    0
+  );
 
   return (
     <div className="space-y-6 sm:space-y-8 w-full max-w-full min-w-0">
@@ -130,52 +186,24 @@ export default function ExpensePage() {
           </p>
         </div>
 
-        <button
-          onClick={openAddExpense}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-onyx text-white hover:bg-gray-800 text-xs font-bold shadow-xs transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer shrink-0 self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4 text-spring" />
-          <span>Record Expense</span>
-        </button>
-      </div>
-
-      {/* Summary Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 w-full min-w-0">
-        <div className="p-5 rounded-2xl bg-white border border-gray-200 shadow-2xs">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-            Total Spent
-          </p>
-          <div className="flex items-baseline gap-1 mt-2">
-            <span className="text-2xl sm:text-3xl font-bold text-gray-900 font-serif">
+        <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
+          <div className="px-4 py-2 rounded-xl bg-white border border-gray-200 shadow-2xs flex items-baseline gap-1.5">
+            <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+              Total
+            </span>
+            <span className="text-base font-bold text-gray-900 font-serif">
               {totalSpent.toLocaleString()}
             </span>
-            <span className="text-xs font-bold text-gray-500">ETB</span>
+            <span className="text-[11px] font-bold text-gray-500">ETB</span>
           </div>
-        </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-gray-200 shadow-2xs">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-            Filter Category
-          </p>
-          <div className="flex items-baseline gap-1 mt-2">
-            <span className="text-xl sm:text-2xl font-bold text-gray-900 font-serif truncate">
-              {selectedCategory}
-            </span>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-gray-200 shadow-2xs sm:col-span-2 lg:col-span-1">
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-            Average Expense
-          </p>
-          <div className="flex items-baseline gap-1 mt-2">
-            <span className="text-2xl sm:text-3xl font-bold text-gray-900 font-serif">
-              {filteredExpenses.length > 0
-                ? Math.round(totalSpent / filteredExpenses.length).toLocaleString()
-                : 0}
-            </span>
-            <span className="text-xs font-bold text-gray-500">ETB</span>
-          </div>
+          <button
+            onClick={openAddExpense}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-onyx text-white hover:bg-gray-800 text-xs font-bold shadow-xs transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer shrink-0"
+          >
+            <Plus className="w-4 h-4 text-spring" />
+            <span>Record Expense</span>
+          </button>
         </div>
       </div>
 
@@ -216,7 +244,12 @@ export default function ExpensePage() {
             const Icon = CATEGORY_ICON_MAP[cat] || ReceiptText;
             const isSelected = selectedCategory === cat;
 
-            return (
+            const totalSpent = filteredExpenses.reduce(
+    (sum, item) => sum + Number(item.amount || 0),
+    0
+  );
+
+  return (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
@@ -226,7 +259,13 @@ export default function ExpensePage() {
                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                 }`}
               >
-                {cat !== "All" && <Icon className="w-3.5 h-3.5" />}
+                {cat !== "All" && (
+                  <Icon
+                    className={`w-3.5 h-3.5 ${
+                      isSelected ? "text-spring" : "text-emerald-600"
+                    }`}
+                  />
+                )}
                 <span>{cat}</span>
               </button>
             );
@@ -274,15 +313,21 @@ export default function ExpensePage() {
                       })
                     : "Recent";
 
-                  return (
+                  const totalSpent = filteredExpenses.reduce(
+    (sum, item) => sum + Number(item.amount || 0),
+    0
+  );
+
+  return (
                     <tr
                       key={item.id}
-                      className="hover:bg-gray-50/60 transition-colors group"
+                      onClick={() => handleOpenExpense(item)}
+                      className="hover:bg-gray-50/80 transition-colors group cursor-pointer"
                     >
                       {/* Name */}
                       <td className="py-4 px-4 sm:px-6">
                         <div className="flex items-center gap-3.5">
-                          <div className="w-9 h-9 rounded-xl bg-gray-100 group-hover:bg-spring/30 flex items-center justify-center text-gray-700 group-hover:text-onyx transition-colors shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-gray-100 text-emerald-600 flex items-center justify-center transition-colors shrink-0">
                             <Icon className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
@@ -320,7 +365,10 @@ export default function ExpensePage() {
                       {/* Action Delete */}
                       <td className="py-4 px-4 sm:px-6 text-center">
                         <button
-                          onClick={() => deleteMutation.mutate(item.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteMutation.mutate(item.id);
+                          }}
                           disabled={deleteMutation.isPending}
                           title="Delete Expense"
                           className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
@@ -336,6 +384,133 @@ export default function ExpensePage() {
           </table>
         </div>
       </div>
+
+      {selectedExpense && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setSelectedExpense(null)}
+        >
+          <div
+            className="w-full max-w-md bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">
+                  Expense #{selectedExpense.id}
+                </h3>
+                <p className="text-xs text-gray-500">View or update this expense</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedExpense(null)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                  Description
+                </label>
+                <input
+                  type="text"
+                  value={editForm.description}
+                  onChange={(e) =>
+                    setEditForm((prev) => ({ ...prev, description: e.target.value }))
+                  }
+                  placeholder="Expense description"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-onyx text-sm focus:outline-hidden"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    Amount (ETB)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    required
+                    value={editForm.amount}
+                    onChange={(e) =>
+                      setEditForm((prev) => ({ ...prev, amount: e.target.value }))
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-onyx text-sm focus:outline-hidden"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    Date
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={editForm.date}
+                    onChange={(e) =>
+                      setEditForm((prev) => ({ ...prev, date: e.target.value }))
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-onyx text-sm focus:outline-hidden"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                  Category
+                </label>
+                <select
+                  value={editForm.category}
+                  onChange={(e) =>
+                    setEditForm((prev) => ({ ...prev, category: e.target.value }))
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:border-onyx text-sm focus:outline-hidden bg-white"
+                >
+                  {CATEGORIES.filter((c) => c !== "All").map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="pt-2 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    deleteMutation.mutate(selectedExpense.id);
+                    setSelectedExpense(null);
+                  }}
+                  className="px-4 py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold cursor-pointer"
+                >
+                  Delete
+                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedExpense(null)}
+                    className="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 text-xs font-bold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={updateMutation.isPending}
+                    className="px-5 py-2.5 rounded-xl bg-spring text-onyx hover:bg-onyx hover:text-spring text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {updateMutation.isPending ? "Saving..." : "Save Changes"}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
