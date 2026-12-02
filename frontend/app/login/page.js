@@ -2,9 +2,11 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  ArrowLeft,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -78,10 +80,16 @@ export default function LoginPage() {
         if (res.data?.token) {
           setSuccessMessage("Signed in successfully! Loading dashboard...");
           handleAuthSuccess(res.data.user, res.data.token);
+        } else {
+          setErrorMessage(
+            "Unexpected response (200): Missing authentication token.",
+          );
         }
       } else {
         if (!formData.name || !formData.phoneNumber || !formData.password) {
-          setErrorMessage("Please provide your name, phone number, and password");
+          setErrorMessage(
+            "Please provide your name, phone number, and password",
+          );
           setIsLoading(false);
           return;
         }
@@ -94,13 +102,21 @@ export default function LoginPage() {
         });
 
         if (res.data?.token) {
-          setSuccessMessage("Account created successfully! Loading dashboard...");
+          setSuccessMessage(
+            "Account created successfully! Loading dashboard...",
+          );
           handleAuthSuccess(res.data.user, res.data.token);
+        } else {
+          setErrorMessage(
+            "Unexpected response (201): Missing authentication token.",
+          );
         }
       }
     } catch (err) {
       console.error("Auth error:", err);
-      setErrorMessage(err.message || "Failed to authenticate. Please check your credentials.");
+      setErrorMessage(
+        err.message || "Failed to authenticate. Please check your credentials.",
+      );
     } finally {
       setIsLoading(false);
     }
@@ -108,21 +124,35 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden">
-        {/* Brand Header */}
-        <div className="p-8 pb-6 text-center border-b border-gray-100 bg-linear-to-b from-gray-50/70 to-white">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <Image src="/logo.svg" alt="KeepBirr Logo" width={38} height={38} priority />
-            <div className="flex items-baseline">
-              <span className="font-extrabold text-2xl text-onyx tracking-tight">Keep</span>
-              <span className="font-extrabold text-2xl text-gray-900 tracking-tight">Birr</span>
-              <span className="w-2.5 h-2.5 rounded-full bg-spring ml-1" />
+      <div className="w-full max-w-md">
+        <div className="mb-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-onyx transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Home</span>
+          </Link>
+        </div>
+        <div className="w-full bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden">
+          {/* Brand Header */}
+          <div className="p-8 pb-6 text-center border-b border-gray-100 bg-linear-to-b from-gray-50/70 to-white">
+            <div className="flex items-center justify-center gap-2.5 mb-3">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-xs border border-emerald-400/20 bg-[#3fe0a5] flex items-center justify-center">
+                <Image
+                  src="/final-logo-icon.png"
+                  alt="Birres"
+                  width={40}
+                  height={40}
+                  className="w-full h-full object-cover"
+                  priority
+                />
+              </div>
+              <span className="text-2xl font-black tracking-tight text-gray-950 lowercase">
+                birres<span className="text-emerald-500">.</span>
+              </span>
             </div>
           </div>
-          <h2 className="text-xl font-bold text-gray-900 font-serif">
-            {mode === "login" ? "Sign In to KeepBirr" : "Create Your Account"}
-          </h2>
-        </div>
 
         {/* Tab Switcher */}
         <div className="flex border-b border-gray-100 bg-gray-50/50 p-1.5 mx-6 mt-4 rounded-xl">
@@ -255,7 +285,11 @@ export default function LoginPage() {
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
               </button>
             </div>
           </div>
@@ -275,8 +309,8 @@ export default function LoginPage() {
               <span>{mode === "login" ? "Sign In" : "Create Account"}</span>
             )}
           </button>
-
         </form>
+        </div>
       </div>
     </div>
   );

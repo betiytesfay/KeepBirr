@@ -10,15 +10,15 @@ export const register = async (req, res) => {
       return res.status(400).json({ success: false, error: "Please provide name, phone number, and password" });
     }
 
-    const existingUser = await db.select().from(users).where(eq(users.phoneNumber, phoneNumber));
+    const existingUser = await db.select().from(users).where(eq(users.phoneNumber, phoneNumber.trim()));
     if (existingUser.length > 0) {
-      return res.status(400).json({ success: false, error: "Phone number already exists" });
+      return res.status(409).json({ success: false, error: "Phone number already exists" });
     }
 
     if (email) {
-      const existingEmail = await db.select().from(users).where(eq(users.email, email));
+      const existingEmail = await db.select().from(users).where(eq(users.email, email.trim()));
       if (existingEmail.length > 0) {
-        return res.status(400).json({ success: false, error: "Email already registered" });
+        return res.status(409).json({ success: false, error: "Email already registered" });
       }
     }
 
